@@ -70,11 +70,10 @@
 
   // animazioni via codice dei nemici: respiro e passi a scatti di un pixel (u)
   ART.breathOf = (s, u) => (s.anim && !s.moving && !s.corpse && Math.sin((s.t || 0) * 4.2) > 0 ? u : 0);
+  // vampa dei nemici, disegnata sulla punta dell'arma gia' ruotata
   ART.muzzleFlash = (g, s, x, y) => {
-    if (!s.anim || (s.recoil || 0) < 2) return;
-    ART.rect(g, x, y - 1, 4, 3, '#ffe36a');
-    ART.rect(g, x, y, 2, 1, '#fff6d0');
-    ART.rect(g, x + 4, y, 3, 1, '#ffd24a'); ART.rect(g, x + 2, y - 2, 2, 1, '#ff9a3a'); ART.rect(g, x + 2, y + 2, 2, 1, '#ff9a3a');
+    const m = s.foe && s.foe.muzzleT;
+    if (m > 0) itemFx(g, 'fx_lampo', lifeFrame('fx_lampo', 1 - m / 0.06), x, y, { ax: 0.08, scale: 1 / FOE_S });
   };
   // corpo diviso in busto e due gambe
   ART.drawBody = (g, im, w, h, top, u, s) => {

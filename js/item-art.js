@@ -11,6 +11,8 @@ const ITEM_FX = {
   fx_treno: [444, 140, 8, 24], fx_fumo: [44, 44, 8, 10], fx_cappello: [24, 34, 12, 14], fx_fiasca: [10, 13, 1, 1], fx_serpe: [24, 20, 8, 5], fx_scintille: [46, 52, 12, 14], fx_distintivo: [13, 13, 1, 1], fx_mirino: [42, 42, 8, 15], fx_binari: [48, 40, 1, 1],
   fx_mercante: [84, 80, 26, 8], fx_dollaro: [16, 16, 8, 11], fx_bottega_retro: [192, 128, 1, 1], fx_bottega_banco: [192, 128, 1, 1], fx_bottega_tenda: [192, 128, 1, 1],
   fx_bottega_tappeto: [450, 78, 1, 1], fx_espositore: [42, 36, 1, 1],
+  // combattimento: chi ha 1 fotogramma al secondo segue la durata dell'effetto (lifeFrame)
+  fx_avviso: [9, 17, 1, 1], fx_bossolo: [11, 11, 8, 1], fx_colpo_p: [29, 11, 4, 16], fx_colpo_m: [38, 15, 4, 16], fx_colpo_g: [46, 19, 4, 16], fx_comparsa: [66, 36, 8, 1], fx_fendente: [82, 150, 6, 1], fx_giro: [160, 160, 6, 1], fx_lampo: [40, 30, 4, 1], fx_lampo_g: [60, 48, 4, 1], fx_miccia: [9, 9, 4, 18], fx_parata: [34, 34, 5, 1], fx_polvere: [22, 18, 6, 1], fx_polvere_g: [34, 24, 7, 1], fx_riflesso: [9, 9, 5, 1], fx_rottura: [92, 92, 9, 1], fx_sbuffo: [18, 18, 6, 1], fx_scintilla: [7, 14, 12, 1], fx_stordito: [40, 20, 8, 12],
 };
 const FX_UNIT = 2 / 3; // un pixel del foglio = 2 pixel di schermo, come gli altri sprite
 // disegna un fotogramma col centro in x,y (ax, ay = punto di appoggio, 0..1). false se manca il file
@@ -32,6 +34,8 @@ function itemFx(g, id, frame, x, y, o) {
   g.restore();
   return true;
 }
+// fotogramma di un effetto che dura quanto il suo timer: k da 0 (nato) a 1 (finito)
+function lifeFrame(id, k) { const n = ITEM_FX[id][2]; return clamp(Math.floor(k * n), 0, n - 1); }
 function fxFrame(id, t, seed) { return t * ITEM_FX[id][3] + (seed || 0); }
 
 // ---------------- colpi ----------------

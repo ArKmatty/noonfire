@@ -13,6 +13,8 @@ var SCENERY = (function () {
     // effetti degli oggetti: fogli a fotogrammi, disegnati da item-art.js
     fx_fiamma: {}, fx_gas: {}, fx_stella: {}, fx_cannone: {}, fx_scheggia: {}, fx_pozza: {}, fx_vortice: {}, fx_scarica: {},
     fx_treno: {}, fx_fumo: {}, fx_cappello: {}, fx_fiasca: {}, fx_serpe: {}, fx_scintille: {},
+    // effetti di combattimento (render.js)
+    fx_avviso: {}, fx_bossolo: {}, fx_colpo_p: {}, fx_colpo_m: {}, fx_colpo_g: {}, fx_comparsa: {}, fx_fendente: {}, fx_giro: {}, fx_lampo: {}, fx_lampo_g: {}, fx_miccia: {}, fx_parata: {}, fx_polvere: {}, fx_polvere_g: {}, fx_riflesso: {}, fx_rottura: {}, fx_sbuffo: {}, fx_scintilla: {}, fx_stordito: {},
     // eroe: gambe e busto 64x82, 16 per riga; capriola 88x82, mani 8x8, morte 164x92 (sprites.js)
     eroe_a_gambe_davanti: {}, eroe_a_gambe_lato: {}, eroe_a_gambe_dietro: {}, eroe_a_busto_davanti: {}, eroe_a_busto_lato: {}, eroe_a_busto_dietro: {}, eroe_a_capriola_davanti: {}, eroe_a_capriola_lato: {}, eroe_a_capriola_dietro: {}, eroe_a_mani: {}, eroe_a_morte: {},
     // bandito (pistolero): stessa misura dell'eroe

@@ -1113,5 +1113,14 @@ test('eroe: i fogli hanno tutti i fotogrammi che il codice chiede, e i file si l
   assert.strictEqual(size('eroe_a_morte'), '1640x92');
 });
 
+test('effetti: ogni foglio e\' lungo quanto i fotogrammi dichiarati in ITEM_FX', function () {
+  const js = path.join(__dirname, '..', 'js'), read = function (f) { return fs.readFileSync(path.join(js, f), 'utf8'); };
+  const M = new Function(read('sprite-manifest.js') + '; return SPRITE_MANIFEST;')();
+  const FX = new Function(read('item-art.js').match(/const ITEM_FX = \{[\s\S]*?\n\};/)[0] + ' return ITEM_FX;')();
+  Object.keys(FX).filter(function (id) { return FX[id][2] > 1; }).forEach(function (id) {
+    assert.deepStrictEqual(M[id].rects[0].slice(2), [FX[id][0] * FX[id][2], FX[id][1]], id);
+  });
+});
+
 if (process.exitCode) console.error('\nAlcuni test sono falliti.');
 else console.log('\nTutti i test passano (' + passed + ').');

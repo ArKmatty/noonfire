@@ -727,10 +727,7 @@ function ghostSprite(aim) {
 function drawGroundFx(g, t) {
   for (let i = 0; i < G.casings.length; i++) {
     const c = G.casings[i];
-    const x = Math.round(c.x), y = Math.round(c.y - c.h);
-    g.save();
-    g.translate(x, y); g.rotate(c.ang); ART.rect(g, -3, -2, 6, 4, '#3a2408'); ART.rect(g, -2, -1, 4, 2, '#d49a2a'); ART.rect(g, -1, -1, 2, 1, '#f8e690');
-    g.restore();
+    itemFx(g, 'fx_bossolo', Math.round(c.ang / (Math.PI / 4)), Math.round(c.x), Math.round(c.y - c.h));
   }
   g.globalAlpha = 1;
   for (let i = 0; i < G.air.length; i++) {
@@ -781,27 +778,18 @@ function drawTumble(g, t) {
   g.drawImage(ART.tumble[f], 0, 0, 22 * ART.RS, 22 * ART.RS, Math.round(tw.x) - 11, Math.round(tw.y - 4) - 11, 22, 22);
 }
 
-// scia del fendente: una mezzaluna a quadretti che si assottiglia verso la coda
+// scia del fendente: la mezzaluna segue la lama e si sfilaccia; il giro completo ha il suo foglio
 function drawBlade(g, p) {
   const bl = p.blade; if (!bl || bl.t <= 0) return;
-  const k = clamp(1 - bl.t / BLADE.time, 0, 1), head = 1 - (1 - k) * (1 - k), q = 2 / 3;
-  const half = bl.full ? Math.PI : bl.half, cx = Math.round(p.x / q) * q, cy = Math.round((p.y - 6) / q) * q, R = Math.ceil(bl.reach / q);
-  // un quadretto per casella: niente sovrapposizioni, colori piatti
-  const sweep = function (mid) {
-    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
-      const r = Math.hypot(i, j) * q;
-      if (r > bl.reach || r < 14) continue;
-      const f = (angDiff(Math.atan2(j, i), mid) * bl.side / half + 1) / 2;
-      if (f < 0 || f > head) continue;
-      const tail = 1 - (head - f) * 1.5, thick = (bl.reach - 15) * tail * Math.sin(Math.PI * (f * 0.8 + 0.15)), in0 = bl.reach - r;
-      if (in0 > thick) continue;
-      ART.rect(g, cx + i * q, cy + j * q, q, q, in0 < 1.4 ? '#8fb4c8' : in0 < thick * 0.5 ? '#ffffff' : '#cfe0e8');
-    }
+  const id = bl.full ? 'fx_giro' : 'fx_fendente', n = lifeFrame(id, 1 - bl.t / BLADE.time);
+  const sweep = function (ang) {
+    g.save();
+    g.translate(Math.round(p.x), Math.round(p.y - 6)); g.rotate(ang); g.scale(1, bl.side);
+    itemFx(g, id, n, 0, 0, { ax: bl.full ? 0.5 : 0, scale: bl.reach / 52 });
+    g.restore();
   };
-  g.save(); g.globalAlpha = 0.9 - 0.55 * k;
   sweep(bl.ang);
   if (bl.back && !bl.full) sweep(bl.ang + Math.PI);
-  g.restore();
 }
 function drawPlayer(g, t) {
   const p = G.player; if (!p) return;
@@ -899,17 +887,8 @@ function drawPlayer(g, t) {
   drawBlade(g, p);
   // lampo alla bocca della pistola, breve e leggibile
   if (p.muzzleT > 0) {
-    const k = clamp(p.muzzleT / 0.07, 0, 1), s = (1.3 + k * 1.1) * (p.muzzleS || 1);
-    const tip = gunTip(p, p.muzzleA), mx = tip.x, my = tip.y;
-    const ax = Math.cos(p.muzzleA), ay = Math.sin(p.muzzleA);
-    g.save(); g.globalAlpha = 0.9 * k;
-    ART.rect(g, mx - 1, my - 1, 3, 3, '#fff6d0');
-    for (let i = 0; i < 3; i++) {
-      const a2 = p.muzzleA + (i - 1) * 0.5, l = (i === 1 ? 9 : 6) * s;
-      ART.line(g, mx, my, mx + Math.cos(a2) * l, my + Math.sin(a2) * l, i === 1 ? '#fff6d0' : '#ffd24a', 1.5);
-    }
-    ART.line(g, mx, my, mx - ax * 2 * s, my - ay * 2 * s, '#ff9a3a', 1);
-    g.restore();
+    const big = p.muzzleS > 1, id = big ? 'fx_lampo_g' : 'fx_lampo', tip = gunTip(p, p.muzzleA);
+    itemFx(g, id, lifeFrame(id, 1 - p.muzzleT / 0.07), tip.x, tip.y, { rot: p.muzzleA, ax: big ? 0.05 : 0.08 });
   }
   // anello "schivata pronta" dopo un colpo andato a segno
   if (p.canDodge && p.rollCD <= 0) {
@@ -1099,7 +1078,7 @@ function drawEntity(g, e, t) {
       g.restore();
     }
     if (e.state === 'stunned') {
-      for (let k = 0; k < 3; k++) { const a = t * 6 + k * TAU / 3; ART.rect(g, Math.cos(a) * 9, (ART.framesReady('caricatore') ? -38 : -17) + Math.sin(a) * 3, 2, 2, '#ffe36a'); }
+      drawStunned(g, t, -38);
     }
   } else if (e.type === 'boss') {
     // aura di fase
@@ -1148,7 +1127,7 @@ function drawEntity(g, e, t) {
       for (let k = 0; k < 2; k++) { const a = t * 3 + k * Math.PI; ART.rect(g, Math.cos(a) * 12, -16 - (Math.floor(t * 10 + k * 5) % 5), 1, 2, '#ffb04a'); }
     }
     if (e.bp === 'bstun' && !(bcv.id === 'toro' && ART.toroReady())) { // il Toro ha le stelle nel foglio
-      for (let k = 0; k < 4; k++) { const a = t * 7 + k * TAU / 4; ART.rect(g, Math.cos(a) * 13, (ART.animatedBoss(bcv.id) ? -40 : -20) + Math.sin(a) * 4, 2, 2, '#ffe36a'); }
+      drawStunned(g, t, -44);
     }
   } else {
     const set = ART.BANDIT_SETS[e.type][e.variant % ART.BANDIT_SETS[e.type].length];
@@ -1163,7 +1142,7 @@ function drawEntity(g, e, t) {
         g.restore();
       }
       if (e.state === 'recover') {
-        for (let k = 0; k < 3; k++) { const a = t * 7 + k * TAU / 3; ART.rect(g, Math.cos(a) * 12, (ART.framesReady('cavaliere') ? -47 : -24) + Math.sin(a) * 3, 2, 2, '#ffe36a'); }
+        drawStunned(g, t, -48);
       }
     } else {
       drawScaled(g, FOE_S, function (o) { ART.drawGunslinger(o, s, set.pal); });
@@ -1183,44 +1162,14 @@ function drawEntity(g, e, t) {
       g.restore();
     }
     if (e.type === 'scudiero') {
-      // scudo alzato: riflesso che scorre sulla faccia; colpo di scudo in arrivo: apertura
+      // scudo alzato: ogni tanto un riflesso lo attraversa; di spalle non si vede
       if (shieldUp(e)) {
-        const am = e.aim, sx = Math.cos(am) * 15, sy = -1 + Math.sin(am) * 15;
-        const px = -Math.sin(am), py = Math.cos(am);
-        g.save(); g.globalAlpha = 0.30 + 0.25 * Math.sin(t * 6 + e.variant * 2);
-        ART.line(g, sx - px * 5.4, sy - py * 5.4, sx + px * 5.4, sy + py * 5.4, '#ffffff', 1.1);
-        g.restore();
-        if (e.blockT > 0) {
-          const kb = clamp(e.blockT / 0.2, 0, 1);
-          g.save(); g.globalAlpha = kb;
-          ART.ell(g, sx + Math.cos(am) * 2, sy + Math.sin(am) * 2, 4 + 3 * kb, 4 + 3 * kb, '#eaf2ff');
-          for (let k = 0; k < 5; k++) { const a = am + Math.PI + (k - 2) * 0.42, l = 7 + 6 * kb; ART.line(g, sx, sy, sx + Math.cos(a) * l, sy + Math.sin(a) * l, k % 2 ? '#ffd24a' : '#dfe8f2', 1.4); }
-          g.restore();
-        }
+        const c = Math.cos(e.aim), n = Math.sin(e.aim), k = (t * 0.55 + e.variant * 0.37) % 1;
+        if (k < 0.3 && n > -0.7) itemFx(g, 'fx_riflesso', lifeFrame('fx_riflesso', k / 0.3), Math.round(c * 8 - 4 + k * 26), Math.round(-13 + k * 26));
+        if (e.blockT > 0) itemFx(g, 'fx_parata', lifeFrame('fx_parata', 1 - e.blockT / 0.2), c * 12, -7 + n * 10, { rot: e.aim, ax: 0.28 });
       }
-      // scudo rotto: lampo, anelli e schegge che volano via
-      if (e.shieldBreakT > 0) {
-        const kb = 1 - clamp(e.shieldBreakT / 0.36, 0, 1);
-        g.save();
-        g.globalAlpha = (1 - kb) * 0.9; g.strokeStyle = '#eaf2ff'; g.lineWidth = 2.5;
-        g.beginPath(); g.arc(0, -2, 9 + kb * 26, 0, TAU); g.stroke();
-        g.globalAlpha = (1 - kb) * 0.7; g.strokeStyle = '#ffd24a'; g.lineWidth = 1.5;
-        g.beginPath(); g.arc(0, -2, 4 + kb * 15, 0, TAU); g.stroke();
-        g.globalAlpha = clamp(1 - kb * kb, 0, 1);
-        for (let k = 0; k < 10; k++) {
-          const a = e.variant * 1.7 + k * TAU / 10, dist = 8 + kb * (18 + (k % 3) * 6);
-          const shx = Math.cos(a) * dist, shy = -2 + Math.sin(a) * dist + kb * kb * 9;
-          g.save(); g.translate(shx, shy); g.rotate(a + kb * 5 + k);
-          ART.rect(g, -2.4, -1.6, 4.8, 3.2, k % 2 ? '#cfd8e6' : '#8a6238');
-          ART.rect(g, -2.4, -1.6, 4.8, 1.1, k % 2 ? '#f4f8ff' : '#b08a58');
-          g.restore();
-        }
-        g.restore();
-      }
-      // stordito: stelline sopra la testa
-      if (e.stunT > 0.12) {
-        for (let k = 0; k < 3; k++) { const a = t * 6 + k * TAU / 3; ART.rect(g, Math.round(Math.cos(a) * 9), Math.round((ART.framesReady('scudiero') ? -32 : -20) + Math.sin(a) * 3), 2, 2, '#ffe36a'); }
-      }
+      if (e.shieldBreakT > 0) itemFx(g, 'fx_rottura', lifeFrame('fx_rottura', 1 - e.shieldBreakT / 0.36), 0, -7);
+      if (e.stunT > 0.12) drawStunned(g, t, -36);
       if (e.state === 'windup' || e.state === 'strike') {
         const k = e.state === 'strike' ? 1 : clamp(1 - e.stateT / CFG.enemy.scudiero.windup, 0, 1);
         g.save(); g.globalAlpha = 0.35 + 0.35 * k; g.strokeStyle = '#ffd24a'; g.lineWidth = 2;
@@ -1251,16 +1200,6 @@ function drawEntity(g, e, t) {
       g.restore();
     }
   }
-  // lampo alla bocca per i nemici che sparano
-  if (e.muzzleT > 0 && !(e.type === 'boss' && ART.animatedBoss(bossCfg(e).id))) {
-    const md = ((CFG.enemy[e.type] && CFG.enemy[e.type].muzzleDist) || 17) * 1.3;
-    const mxf = Math.cos(e.aim) * md, myf = -5 + Math.sin(e.aim) * md;
-    const kf = clamp(e.muzzleT / 0.06, 0, 1);
-    g.save(); g.globalAlpha = 0.85 * kf;
-    ART.rect(g, mxf - 1, myf - 1, 3, 3, '#fff6d0');
-    for (let i = 0; i < 3; i++) { const a2 = e.aim + (i - 1) * 0.5, l = i === 1 ? 7 : 5; ART.line(g, mxf, myf, mxf + Math.cos(a2) * l, myf + Math.sin(a2) * l, i === 1 ? '#fff6d0' : '#ffb04a', 1.5); }
-    g.restore();
-  }
   g.restore();
   // barra vita (solo feriti) appena sopra il cappello; la stella degli elite le sta sopra
   const lift = ELITE_LIFT[e.type] || 34, hurt = e.maxHp > 1 && e.hp < e.maxHp && e.type !== 'boss';
@@ -1272,9 +1211,8 @@ function drawEntity(g, e, t) {
   }
 }
 
-// ogiva del colpo nemico, rivolta a destra: bordo bruno, rosso vivo, arancio, nocciolo bianco-giallo
-const ENEMY_SHOT = ['......kkkkkk..', '...kkkrrrrrrk.', '.krrrooooyyork', 'krrooyyywwwyrk', '.krrrooooyyork', '...kkkrrrrrrk.', '......kkkkkk..'];
-const ENEMY_SHOT_PAL = { k: '#2a1a12', r: '#e8371f', o: '#ff8a1e', y: '#ffd84a', w: '#fffbe0' };
+// stelle che girano sopra la testa
+function drawStunned(g, t, y) { itemFx(g, 'fx_stordito', fxFrame('fx_stordito', t), 0, y); }
 function drawBullets(g, t) {
   for (let i = 0; i < G.pb.length; i++) {
     const b = G.pb[i];
@@ -1315,21 +1253,9 @@ function drawBullets(g, t) {
     g.restore();
   }
   for (let i = 0; i < G.eb.length; i++) {
-    const b = G.eb[i], img = pixelSprite(ENEMY_SHOT, ENEMY_SHOT_PAL);
-    const u = b.r * 0.33; // lato di un pixel dell'ogiva: l'altezza segue il raggio che colpisce
-    g.save();
-    g.imageSmoothingEnabled = false;
-    g.translate(b.x, b.y);
-    g.rotate(Math.atan2(b.vy, b.vx));
-    // scia corta: tre tacche che si spengono
-    for (let k = 1; k <= 3; k++) {
-      g.globalAlpha = 0.75 - 0.2 * k;
-      const s = (4 - k) * u * 0.8;
-      ART.rect(g, -u * (9 + k * 3) - s / 2, -s / 2, s * 1.6, s, k === 1 ? '#ff8a1e' : '#e8371f');
-    }
-    g.globalAlpha = 1;
-    g.drawImage(img, -u * 9.5, -u * 3.5, u * img.width, u * img.height);
-    g.restore();
+    // tre misure, scelte perche' l'ogiva copra il raggio che colpisce; ax = centro dell'ogiva
+    const b = G.eb[i], z = b.r < 3.8 ? 0 : b.r < 4.8 ? 1 : 2, id = ['fx_colpo_p', 'fx_colpo_m', 'fx_colpo_g'][z];
+    itemFx(g, id, fxFrame(id, t, i), b.x, b.y, { rot: Math.atan2(b.vy, b.vx), ax: [0.71, 0.7, 0.71][z] });
   }
 }
 function drawBombs(g, t) {
@@ -1372,25 +1298,51 @@ function drawHats(g) {
     g.restore();
   }
 }
+// scintille: riga 0 del foglio presa nel colore richiesto, riga 1 (il cuore chiaro) sopra
+const sparkInk = {};
+function sparkSheet(col) {
+  if (sparkInk[col]) return sparkInk[col];
+  const src = SCENERY.get('fx_scintilla'); if (!src) return null;
+  const c = document.createElement('canvas'); c.width = src.width; c.height = 7;
+  const x = c.getContext('2d');
+  x.drawImage(src, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, 7);
+  x.globalCompositeOperation = 'source-over'; x.drawImage(src, 0, -7);
+  return (sparkInk[col] = c);
+}
+// anello a pixel di raggio qualsiasi: spesso 2, poi 1 e a tratti mentre si spegne
+function pixelRing(g, x, y, r, col, k) {
+  const u = FX_UNIT, R = Math.max(1, Math.round(r / u)), n = Math.ceil(TAU * R), s = (k > 0.45 ? 2 : 1) * u;
+  const cx = Math.round(x / u) * u, cy = Math.round(y / u) * u;
+  g.fillStyle = col; g.beginPath();
+  for (let i = 0; i < n; i++) {
+    if (k < 0.5 && Math.floor(i / n * 24) * 7 % 12 / 12 > k * 2) continue;
+    const a = i / n * TAU;
+    g.rect(cx + Math.round(Math.cos(a) * R) * u, cy + Math.round(Math.sin(a) * R) * u, s, s);
+  }
+  g.fill();
+}
 function drawParticles(g, t) {
+  const snap = (v) => Math.round(v * 3) / 3;
+  g.save(); g.imageSmoothingEnabled = false;
   for (let i = 0; i < G.parts.length; i++) {
-    const q = G.parts[i];
+    const q = G.parts[i], k = clamp(q.life / q.max, 0, 1);
     if (q.kind === 'spark') {
-      g.globalAlpha = clamp(q.life / q.max, 0, 1);
-      const s = q.size || 1;
-      ART.rect(g, q.x, q.y, s + 1, s + 1, q.col);
+      const img = sparkSheet(q.col); if (!img) continue;
+      const n = (clamp(Math.round(q.size || 1), 1, 3) - 1) * 4 + Math.min(3, Math.floor((1 - k) * 4)), w = 7 * FX_UNIT;
+      g.globalAlpha = 1;
+      g.drawImage(img, n * 7, 0, 7, 7, snap(q.x - w / 2), snap(q.y - w / 2), w, w);
     } else if (q.kind === 'ring') {
-      const k = clamp(q.life / q.max, 0, 1);
       g.globalAlpha = Math.min(1, k * (q.alpha || 0.5) * 1.3);
-      g.strokeStyle = 'rgb(' + q.col + ')'; g.lineWidth = 1.5;
-      g.beginPath(); g.arc(q.x, q.y, Math.max(1, q.r), 0, TAU); g.stroke();
+      pixelRing(g, q.x, q.y, Math.max(1, q.r), 'rgb(' + q.col + ')', k);
     } else {
-      const k = clamp(q.life / q.max, 0, 1);
-      g.globalAlpha = Math.min(1, k * (q.alpha || 0.4) * 1.6);
-      if (q.kind === 'dust' && SCENERY.centred(g, 'fx_dust_puff', q.x, q.y, q.r * 3)) continue;
-      ART.ell(g, q.x, q.y, q.r, q.r * 0.85, 'rgb(' + q.col + ')');
+      // le nuvole grandi si aprono a corona: ferme al centro coprivano chi cade
+      const big = q.grow >= 8, out = big ? 20 * (1 - k * k) : 0;
+      if (q.way === undefined) q.way = i * 2.4; // angolo aureo: sbuffi vicini vanno in direzioni diverse
+      const id = q.kind === 'smoke' ? 'fx_sbuffo' : big && q.way % 8 < 1 ? 'fx_polvere_g' : 'fx_polvere';
+      itemFx(g, id, lifeFrame(id, 1 - k), snap(q.x + Math.cos(q.way) * out), snap(q.y + Math.sin(q.way) * out * 0.6), { alpha: big ? 0.55 : 0.7, flip: q.vx < 0 });
     }
   }
+  g.restore();
   g.globalAlpha = 1;
   const sheet = typeof SCENERY !== 'undefined' && SCENERY.get('fx_boom');
   if (sheet) drawBoomSprites(g, sheet);
@@ -1537,12 +1489,10 @@ function drawStrikes(g, t) {
     g.globalAlpha = 0.35 + 0.25 * u;
     ART.ell(g, s.x, s.y, s.r * 0.35, s.r * 0.25, '#ff5a3c');
     g.globalAlpha = 1;
-    // carica in caduta dall'alto
-    const fallY = s.y - (1 - u) * 150;
-    ART.rect(g, Math.round(s.x) - 3, Math.round(fallY) - 6, 6, 12, '#1d110b');
-    ART.rect(g, Math.round(s.x) - 2, Math.round(fallY) - 5, 4, 10, '#c23a30');
-    ART.rect(g, Math.round(s.x) - 2, Math.round(fallY) - 3, 4, 1, '#ffe36a');
-    ART.rect(g, Math.round(s.x) - 1, Math.round(fallY) - 11, 2, 5, '#ffe36a');
+    // carica in caduta dall'alto: lo stesso candelotto dei lanci, con la miccia accesa
+    g.translate(Math.round(s.x), Math.round(s.y - (1 - u) * 150)); g.rotate(s.t * 9);
+    SCENERY.centred(g, 'item_dinamite', 0, 0, 40 * FX_UNIT);
+    itemFx(g, 'fx_miccia', fxFrame('fx_miccia', t), -13, 3);
     g.restore();
   }
 }
@@ -1805,19 +1755,12 @@ function drawScene(g, t, ox = 0, oy = 0) {
   drawBanner(g, t);
   if (G.state !== 'loot') drawToast(g, t);
 }
-// avviso di comparsa nemico: anello a terra e punto esclamativo
+// avviso di comparsa nemico: corona di polvere a terra e punto esclamativo
 function drawSpawnWarn(g, e, t) {
   const m = ((CFG.enemy[e.type] && CFG.enemy[e.type].spawnTime) || 0.4);
   const k = clamp(1 - (e.stateT || 0) / m, 0, 1);
-  const r = 7 + 15 * k;
   g.save();
-  g.globalAlpha = 0.4 + 0.35 * Math.sin(t * 16);
-  ART.ell(g, e.x, e.y + 4, e.r + 10, (e.r + 10) * 0.5, 'rgba(255,120,60,0.28)');
-  g.strokeStyle = '#ffb04a'; g.lineWidth = 1.5;
-  g.beginPath(); g.ellipse(e.x, e.y + 4, r, r * 0.5, 0, 0, TAU); g.stroke();
-  g.globalAlpha = 0.95;
-  ART.rect(g, e.x - 6, e.y - 22, 12, 14, '#1d110b');
-  ART.rect(g, e.x - 6, e.y - 22, 12, 1, '#c9913c');
-  ART.uiText(g, '!', e.x, e.y - 21, '#ffd24a', { align: 'center', size: 12, weight: 700 });
+  itemFx(g, 'fx_comparsa', lifeFrame('fx_comparsa', k), e.x, e.y + 4);
+  itemFx(g, 'fx_avviso', 0, Math.round(e.x), Math.round(e.y - 15 - 5 * Math.abs(Math.sin(k * Math.PI * 2)) * (1 - k)));
   g.restore();
 }

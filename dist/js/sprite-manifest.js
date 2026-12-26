@@ -3429,6 +3429,17 @@ var SPRITE_MANIFEST = {
    ]
   ]
  },
+ "fx_avviso": {
+  "file": "assets/sprites/fx_avviso.png",
+  "rects": [
+   [
+    0,
+    0,
+    9,
+    17
+   ]
+  ]
+ },
  "fx_binari": {
   "file": "assets/sprites/fx_binari.png",
   "rects": [
@@ -3448,6 +3459,17 @@ var SPRITE_MANIFEST = {
     56,
     769,
     595
+   ]
+  ]
+ },
+ "fx_bossolo": {
+  "file": "assets/sprites/fx_bossolo.png",
+  "rects": [
+   [
+    0,
+    0,
+    88,
+    11
    ]
   ]
  },
@@ -3517,6 +3539,50 @@ var SPRITE_MANIFEST = {
    ]
   ]
  },
+ "fx_colpo_g": {
+  "file": "assets/sprites/fx_colpo_g.png",
+  "rects": [
+   [
+    0,
+    0,
+    184,
+    19
+   ]
+  ]
+ },
+ "fx_colpo_m": {
+  "file": "assets/sprites/fx_colpo_m.png",
+  "rects": [
+   [
+    0,
+    0,
+    152,
+    15
+   ]
+  ]
+ },
+ "fx_colpo_p": {
+  "file": "assets/sprites/fx_colpo_p.png",
+  "rects": [
+   [
+    0,
+    0,
+    116,
+    11
+   ]
+  ]
+ },
+ "fx_comparsa": {
+  "file": "assets/sprites/fx_comparsa.png",
+  "rects": [
+   [
+    0,
+    0,
+    528,
+    36
+   ]
+  ]
+ },
  "fx_distintivo": {
   "file": "assets/sprites/fx_distintivo.png",
   "rects": [
@@ -3558,6 +3624,17 @@ var SPRITE_MANIFEST = {
     0,
     42,
     36
+   ]
+  ]
+ },
+ "fx_fendente": {
+  "file": "assets/sprites/fx_fendente.png",
+  "rects": [
+   [
+    0,
+    0,
+    492,
+    150
    ]
   ]
  },
@@ -3605,6 +3682,39 @@ var SPRITE_MANIFEST = {
    ]
   ]
  },
+ "fx_giro": {
+  "file": "assets/sprites/fx_giro.png",
+  "rects": [
+   [
+    0,
+    0,
+    960,
+    160
+   ]
+  ]
+ },
+ "fx_lampo": {
+  "file": "assets/sprites/fx_lampo.png",
+  "rects": [
+   [
+    0,
+    0,
+    160,
+    30
+   ]
+  ]
+ },
+ "fx_lampo_g": {
+  "file": "assets/sprites/fx_lampo_g.png",
+  "rects": [
+   [
+    0,
+    0,
+    240,
+    48
+   ]
+  ]
+ },
  "fx_mercante": {
   "file": "assets/sprites/fx_mercante.png",
   "rects": [
@@ -3613,6 +3723,17 @@ var SPRITE_MANIFEST = {
     0,
     2184,
     80
+   ]
+  ]
+ },
+ "fx_miccia": {
+  "file": "assets/sprites/fx_miccia.png",
+  "rects": [
+   [
+    0,
+    0,
+    36,
+    9
    ]
   ]
  },
@@ -3627,6 +3748,39 @@ var SPRITE_MANIFEST = {
    ]
   ]
  },
+ "fx_parata": {
+  "file": "assets/sprites/fx_parata.png",
+  "rects": [
+   [
+    0,
+    0,
+    170,
+    34
+   ]
+  ]
+ },
+ "fx_polvere": {
+  "file": "assets/sprites/fx_polvere.png",
+  "rects": [
+   [
+    0,
+    0,
+    132,
+    18
+   ]
+  ]
+ },
+ "fx_polvere_g": {
+  "file": "assets/sprites/fx_polvere_g.png",
+  "rects": [
+   [
+    0,
+    0,
+    238,
+    24
+   ]
+  ]
+ },
  "fx_pozza": {
   "file": "assets/sprites/fx_pozza.png",
   "rects": [
@@ -3635,6 +3789,39 @@ var SPRITE_MANIFEST = {
     0,
     768,
     58
+   ]
+  ]
+ },
+ "fx_riflesso": {
+  "file": "assets/sprites/fx_riflesso.png",
+  "rects": [
+   [
+    0,
+    0,
+    45,
+    9
+   ]
+  ]
+ },
+ "fx_rottura": {
+  "file": "assets/sprites/fx_rottura.png",
+  "rects": [
+   [
+    0,
+    0,
+    828,
+    92
+   ]
+  ]
+ },
+ "fx_sbuffo": {
+  "file": "assets/sprites/fx_sbuffo.png",
+  "rects": [
+   [
+    0,
+    0,
+    108,
+    18
    ]
   ]
  },
@@ -3657,6 +3844,17 @@ var SPRITE_MANIFEST = {
     0,
     16,
     7
+   ]
+  ]
+ },
+ "fx_scintilla": {
+  "file": "assets/sprites/fx_scintilla.png",
+  "rects": [
+   [
+    0,
+    0,
+    84,
+    14
    ]
   ]
  },
@@ -3690,6 +3888,17 @@ var SPRITE_MANIFEST = {
     0,
     360,
     30
+   ]
+  ]
+ },
+ "fx_stordito": {
+  "file": "assets/sprites/fx_stordito.png",
+  "rects": [
+   [
+    0,
+    0,
+    320,
+    20
    ]
   ]
  },
