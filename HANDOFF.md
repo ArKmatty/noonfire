@@ -73,7 +73,7 @@ Pubblico: https://arkmatty.itch.io/noonfire (HTML, 960x540 con schermo intero, d
 
 ## Audio (28/12)
 
-Passi, danno e spari con altezza e volume a caso (`VARY`). Spari del giocatore e del cecchino sintetizzati (`SYNTHS` in `js/audio.js`, approvati dalla pagina di ascolto): `snap` revolver/Long Colt/gemelli, `blast` pompa/cannotto, `crunch` carabina/Winchester/cecchino. Altri nemici: registrazioni. Da provare giocando.
+Passi, danno e spari con altezza e volume a caso (`VARY`). Danno (`buzz`), spari del giocatore e del cecchino sintetizzati (`SYNTHS` in `js/audio.js`, approvati dalla pagine di ascolto in `docs/audio`): `snap` revolver/Long Colt/gemelli, `blast` pompa/cannotto, `crunch` carabina/Winchester/cecchino. Altri nemici: registrazioni. Da provare giocando.
 
 ## Armi primarie
 
