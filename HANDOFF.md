@@ -67,6 +67,10 @@ Schermate in `~/.claude/noonfire-arte/segnalazioni-2026-12-26/`.
 - Arredi tutti di fronte: da ridisegnare con il piano visibile dall'alto e la facciata bassa, per tutti i luoghi.
 - Animazioni più fluide e continue. Eroe fatto (vedi sopra). Nemici: fermo e passo 8 fotogrammi, sparo 3, colpito 2, cambio di posa secco; porte che scattano da chiuse ad aperte (`openT` < 0,5), arredi immobili.
 
+## Audio (28/12)
+
+Passi, danno e spari con altezza e volume a caso (`VARY`). Spari del giocatore e del cecchino sintetizzati (`SYNTHS` in `js/audio.js`, approvati dalla pagina di ascolto): `snap` revolver/Long Colt/gemelli, `blast` pompa/cannotto, `crunch` carabina/Winchester/cecchino. Altri nemici: registrazioni. Da provare giocando.
+
 ## Armi primarie
 
 Progetto approvato in `docs/superpowers/specs/2026-12-25-armi-primarie-design.md` (provviste per corsa scartate dall'utente). Passo 1 (schede di Roco, machete in `js/melee.js`, `DATA.PRIMARIES`) fatto; poi derringer, poi tomahawk.
