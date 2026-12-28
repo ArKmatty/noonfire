@@ -69,7 +69,7 @@ Schermate in `~/.claude/noonfire-arte/segnalazioni-2026-12-26/`.
 
 ## itch.io (28/12)
 
-Pubblico: https://arkmatty.itch.io/noonfire (HTML, 960x540 con schermo intero, dichiarata IA per grafica, testi e codice). Aggiornare: `node scripts/build.js`, poi dalla radice `python ~/.claude/noonfire-arte/itch/pack.py <cartella>` (zip sotto 10 MB per il caricamento da Chrome) e caricarlo in https://itch.io/game/edit/5800390 al posto del vecchio. Mancano le schermate nella pagina.
+Pubblico: https://arkmatty.itch.io/noonfire (HTML, 960x540 con schermo intero, dichiarata IA per grafica, testi e codice). Aggiornare: `node scripts/build.js`, poi dalla radice `python ~/.claude/noonfire-arte/itch/pack.py <cartella>` (zip sotto 10 MB per il caricamento da Chrome) e caricarlo in https://itch.io/game/edit/5800390 al posto del vecchio. Pagina con 4 schermate, tag e stato "In development".
 
 ## Audio (28/12)
 
