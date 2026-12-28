@@ -875,14 +875,22 @@ const Sfx = (function () {
       });
     });
   }
+  // suoni che tornano di continuo: [intonazione, volume] a caso di ± tanto, e un velo di filtro
+  const VARY = { step: [0.18, 0.25], hurt: [0.14, 0.12] };
+  ['shoot', 'shootHeavy', 'shootRifle', 'shootLong', 'shootLever', 'shootTwin', 'shootCannon', 'enemyShoot', 'tiratoreShot', 'sniperShot', 'bossShot'].forEach((n) => { VARY[n] = [0.09, 0.12]; });
+  const around = (w) => 1 - w + Math.random() * 2 * w;
+  const lastTake = {}; // fra piu' registrazioni non esce due volte di fila la stessa
   let coinRun = 0;
   function playSample(name, t) {
     const m = SAMPLE_MAP[name], bank = m && sampleBank[m[0]];
     if (!bank || !bank.length) return;
     const src = ctx.createBufferSource(), g = ctx.createGain(), own = MIX[name][0] === 'shot';
-    src.buffer = bank[(Math.random() * bank.length) | 0];
+    let i = (Math.random() * bank.length) | 0;
+    if (i === lastTake[m[0]]) i = (i + 1) % bank.length;
+    src.buffer = bank[lastTake[m[0]] = i];
     // monete in fila: ognuna sale di un gradino
-    const rate = m[1] * (name === 'coin' ? 1 + Math.min(8, coinRun) * 0.06 : 0.96 + Math.random() * 0.08);
+    const vary = VARY[name];
+    const rate = m[1] * (name === 'coin' ? 1 + Math.min(8, coinRun) * 0.06 : around(vary ? vary[0] : 0.04));
     src.playbackRate.value = rate;
     let len = src.buffer.duration / rate;
     if (m[2] && m[2] < len) {
@@ -891,10 +899,15 @@ const Sfx = (function () {
       g.gain.setValueAtTime(1, t + len * 0.4);
       g.gain.linearRampToValueAtTime(0.0001, t + len);
     }
-    src.connect(g); g.connect(out);
+    if (vary) {
+      const f = ctx.createBiquadFilter(), v = ctx.createGain();
+      f.type = 'lowpass'; f.frequency.value = 4000 + Math.random() * 7000;
+      v.gain.value = around(vary[1]);
+      src.connect(f); f.connect(g); g.connect(v); v.connect(out);
+    } else { src.connect(g); g.connect(out); }
     src.start(t); src.stop(t + len); voiceUntil(t + len);
     // corpo basso sotto il tuo colpo
-    if (own) tone({ type: 'sine', f0: 150 * m[1], f1: 52, dur: 0.11, vol: m[2] ? 0.1 : 0.22, slide: 0.08, attack: 0.004 });
+    if (own) tone({ type: 'sine', f0: 150 * rate, f1: 52, dur: 0.11, vol: m[2] ? 0.1 : 0.22, slide: 0.08, attack: 0.004 });
   }
 
   // x: posizione nel mondo di chi suona (nemici, urti); senza, il suono sta al centro
