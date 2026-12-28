@@ -850,7 +850,7 @@ const Sfx = (function () {
   };
   // nome -> [gruppo, guadagno in dB]: tarati perche' ogni gruppo esca al suo livello
   const MIX = {
-    shoot: ['shot', 10.9], shootHeavy: ['shot', 5], shootRifle: ['shot', 3.4], shootLong: ['shot', 9.9], shootLever: ['shot', 4.7], shootTwin: ['shot', 9.6], shootCannon: ['shot', 4.5],
+    shoot: ['shot', 8.4], shootHeavy: ['shot', 5], shootRifle: ['shot', 3.4], shootLong: ['shot', 7.4], shootLever: ['shot', 4.7], shootTwin: ['shot', 7.1], shootCannon: ['shot', 4.5],
     hurt: ['hurt', 10.5], playerDie: ['hurt', -1.5],
     windup: ['alert', -6.7], charge: ['alert', 3.2], eliteSpawn: ['alert', 1.8], locked: ['alert', 14.4], clock: ['alert', 1.4],
     enemyShoot: ['enemyShot', -7.7], tiratoreShot: ['enemyShot', -5.9], sniperShot: ['enemyShot', -0.8], bossShot: ['enemyShot', 4.2],
@@ -887,8 +887,8 @@ const Sfx = (function () {
       return (x, p) => { ph += slide(11000, 900, x) * p / SYNTH_SR; return n(ph) * (1 - x) * (1 - x); };
     }],
   };
-  // prese ad altezze lontane: il tamburo da sei non suona sempre uguale
-  const TAKES = [1, 0.82, 1.22, 0.92];
+  // prese ad altezze un po' diverse: il tamburo da sei non suona sempre uguale
+  const TAKES = [1, 0.93, 1.08, 0.97];
   function synthBuffer(id, take) {
     const [dur, base, make] = SYNTHS[id], p = base * (id === 'snap' ? take : 1), f = make(), buf = ctx.createBuffer(1, Math.ceil(dur * SYNTH_SR), SYNTH_SR), d = buf.getChannelData(0);
     let peak = 0;
@@ -913,7 +913,7 @@ const Sfx = (function () {
   // suoni che tornano di continuo: [intonazione, volume] a caso di ± tanto, e un velo di filtro
   const VARY = { step: [0.18, 0.25], hurt: [0.14, 0.12] };
   ['shoot', 'shootHeavy', 'shootRifle', 'shootLong', 'shootLever', 'shootTwin', 'shootCannon', 'enemyShoot', 'tiratoreShot', 'sniperShot', 'bossShot'].forEach((n) => { VARY[n] = [0.09, 0.12]; });
-  ['shoot', 'shootLong', 'shootTwin'].forEach((n) => { VARY[n] = [0.2, 0.15]; });
+  ['shoot', 'shootLong', 'shootTwin'].forEach((n) => { VARY[n] = [0.08, 0.08]; });
   const around = (w) => 1 - w + Math.random() * 2 * w;
   const lastTake = {}; // fra piu' registrazioni non esce due volte di fila la stessa
   let coinRun = 0;
