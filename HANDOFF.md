@@ -67,6 +67,10 @@ Schermate in `~/.claude/noonfire-arte/segnalazioni-2026-12-26/`.
 - Arredi tutti di fronte: da ridisegnare con il piano visibile dall'alto e la facciata bassa, per tutti i luoghi.
 - Animazioni più fluide e continue. Eroe fatto (vedi sopra). Nemici: fermo e passo 8 fotogrammi, sparo 3, colpito 2, cambio di posa secco; porte che scattano da chiuse ad aperte (`openT` < 0,5), arredi immobili.
 
+## itch.io (28/12)
+
+Pubblico: https://arkmatty.itch.io/noonfire (HTML, 960x540 con schermo intero, dichiarata IA per grafica, testi e codice). Aggiornare: `node scripts/build.js`, poi dalla radice `python ~/.claude/noonfire-arte/itch/pack.py <cartella>` (zip sotto 10 MB per il caricamento da Chrome) e caricarlo in https://itch.io/game/edit/5800390 al posto del vecchio. Mancano le schermate nella pagina.
+
 ## Audio (28/12)
 
 Passi, danno e spari con altezza e volume a caso (`VARY`). Spari del giocatore e del cecchino sintetizzati (`SYNTHS` in `js/audio.js`, approvati dalla pagina di ascolto): `snap` revolver/Long Colt/gemelli, `blast` pompa/cannotto, `crunch` carabina/Winchester/cecchino. Altri nemici: registrazioni. Da provare giocando.
