@@ -840,9 +840,9 @@ const Sfx = (function () {
   // ---------------- suoni registrati ----------------
   // nome del gioco -> [campione, intonazione, durata massima]; gli altri nomi sono in SOUNDS
   const SAMPLE_MAP = {
-    shoot: ['revolver', 1], shootHeavy: ['shotgun', 1], shootRifle: ['rifle', 1.04, 0.2], shootLong: ['revolver', 0.88],
-    shootLever: ['rifle', 1.1, 0.25], shootTwin: ['revolver', 1.1, 0.2], shootCannon: ['shotgun', 0.8],
-    enemyShoot: ['revolver', 1.22, 0.2], tiratoreShot: ['rifle', 1.2, 0.25], sniperShot: ['rifle', 0.95, 0.4], bossShot: ['shotgun', 1.15, 0.35],
+    shoot: ['revolver', 1], shootHeavy: ['blast', 1], shootRifle: ['crunch', 1.04], shootLong: ['revolver', 0.88],
+    shootLever: ['crunch', 0.92], shootTwin: ['revolver', 1.1, 0.2], shootCannon: ['blast', 0.8],
+    enemyShoot: ['revolver', 1.22, 0.2], tiratoreShot: ['rifle', 1.2, 0.25], sniperShot: ['crunch', 0.75], bossShot: ['shotgun', 1.15, 0.35],
     dry: ['dry', 1], cock: ['cock', 1], reloadStart: ['reload', 1], hit: ['hit', 1], kill: ['death', 1],
     playerDie: ['death', 0.8], breakWood: ['wood', 1], woodHit: ['wood', 1.3], glass: ['glass', 1],
     hurt: ['hurt', 1], explosion: ['explosion', 1], windup: ['rattle', 1], slash: ['knife', 1], clank: ['shield', 1],
@@ -850,10 +850,10 @@ const Sfx = (function () {
   };
   // nome -> [gruppo, guadagno in dB]: tarati perche' ogni gruppo esca al suo livello
   const MIX = {
-    shoot: ['shot', -2.9], shootHeavy: ['shot', 5], shootRifle: ['shot', -2], shootLong: ['shot', -2.3], shootLever: ['shot', -2.5], shootTwin: ['shot', -4.9], shootCannon: ['shot', 6.2],
+    shoot: ['shot', -2.9], shootHeavy: ['shot', 5], shootRifle: ['shot', 3.4], shootLong: ['shot', -2.3], shootLever: ['shot', 4.7], shootTwin: ['shot', -4.9], shootCannon: ['shot', 4.5],
     hurt: ['hurt', 10.5], playerDie: ['hurt', -1.5],
     windup: ['alert', -6.7], charge: ['alert', 3.2], eliteSpawn: ['alert', 1.8], locked: ['alert', 14.4], clock: ['alert', 1.4],
-    enemyShoot: ['enemyShot', -7.7], tiratoreShot: ['enemyShot', -5.9], sniperShot: ['enemyShot', -6.9], bossShot: ['enemyShot', 4.2],
+    enemyShoot: ['enemyShot', -7.7], tiratoreShot: ['enemyShot', -5.9], sniperShot: ['enemyShot', -0.8], bossShot: ['enemyShot', 4.2],
     hit: ['hit', -4.1], kill: ['hit', -4.4],
     dash: ['self', 6.5], dodgeOk: ['self', 2.1], slash: ['self', 3.5], reloadStart: ['self', -5.6], reloadDone: ['self', 8.3], cock: ['self', -10.4], dry: ['self', -5.3], shockwave: ['self', 8.8], frenzy: ['self', -4.9], zap: ['self', 23.6],
     bark: ['enemy', -6], howl: ['enemy', 0.4], neigh: ['enemy', -7.2], bossRoar: ['enemy', -2.2], phase: ['enemy', 4.7],
@@ -863,8 +863,36 @@ const Sfx = (function () {
     step: ['minor', -12], eject: ['minor', 10.9],
     switchW: ['ui', -5.5], empty: ['ui', -2.5], ammo: ['ui', -3.9], itemGet: ['ui', -3.5], recover: ['ui', -6.3], pause: ['ui', -5.1], unpause: ['ui', -7.4], chestOpen: ['ui', -2.3], victory: ['ui', -5.7], doorOpen: ['ui', -2.9], gameover: ['ui', -8.5], synergy: ['ui', -2.5], heal: ['ui', -3.9], eliteDown: ['ui', -2.2], gamble: ['ui', -4.3], combo: ['ui', -2.5],
   };
+  // ---------------- spari sintetizzati (fucili e pompa), a 8 bit ----------------
+  const SYNTH_SR = 22050;
+  // rumore che tiene il valore per un ciclo di ph: e' la grana 8 bit
+  function noiser() { let v = 1, last = -1; return (ph) => { const n = ph | 0; if (n !== last) { last = n; v = Math.random() * 2 - 1; } return v; }; }
+  const slide = (a, b, x) => a * Math.pow(b / a, x);
+  // nome -> [durata, intonazione, fabbrica di (x da 0 a 1, p) -> campione]
+  const SYNTHS = {
+    blast: [0.51, 0.65, () => {
+      const n = noiser(); let a = 0, b = 0;
+      return (x, p) => {
+        a += slide(160, 40, x) * p / SYNTH_SR; b += slide(5000, 300, x) * p / SYNTH_SR;
+        return Math.round((((a % 1) * 2 - 1) * 0.5 + n(b) * 0.8) * 4) / 4 * Math.pow(1 - x, 2.2);
+      };
+    }],
+    crunch: [0.153, 1.2, () => {
+      const n = noiser(); let ph = 0;
+      return (x, p) => { ph += slide(11000, 900, x) * p / SYNTH_SR; return n(ph) * (1 - x) * (1 - x); };
+    }],
+  };
+  function synthBuffer(id) {
+    const [dur, p, make] = SYNTHS[id], f = make(), buf = ctx.createBuffer(1, Math.ceil(dur * SYNTH_SR), SYNTH_SR), d = buf.getChannelData(0);
+    let peak = 0;
+    for (let i = 0; i < d.length; i++) { d[i] = f(i / d.length, p); peak = Math.max(peak, Math.abs(d[i])); }
+    for (let i = 0; i < d.length; i++) d[i] *= 0.6 / peak * Math.min(1, i / 22); // 1 ms di salita contro lo schiocco
+    return buf;
+  }
   const sampleBank = {};
   function loadSamples() {
+    // quattro prese di ognuno: il rumore cambia a ogni colpo
+    Object.keys(SYNTHS).forEach((id) => { sampleBank[id] = [0, 1, 2, 3].map(() => synthBuffer(id)); });
     if (typeof SAMPLES === 'undefined' || !ctx.decodeAudioData) return;
     Object.keys(SAMPLES).forEach((id) => {
       sampleBank[id] = [];
