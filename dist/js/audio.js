@@ -840,8 +840,8 @@ const Sfx = (function () {
   // ---------------- suoni registrati ----------------
   // nome del gioco -> [campione, intonazione, durata massima]; gli altri nomi sono in SOUNDS
   const SAMPLE_MAP = {
-    shoot: ['revolver', 1], shootHeavy: ['blast', 1], shootRifle: ['crunch', 1.04], shootLong: ['revolver', 0.88],
-    shootLever: ['crunch', 0.92], shootTwin: ['revolver', 1.1, 0.2], shootCannon: ['blast', 0.8],
+    shoot: ['snap', 1], shootHeavy: ['blast', 1], shootRifle: ['crunch', 1.04], shootLong: ['snap', 0.78],
+    shootLever: ['crunch', 0.92], shootTwin: ['snap', 1.15, 0.15], shootCannon: ['blast', 0.8],
     enemyShoot: ['revolver', 1.22, 0.2], tiratoreShot: ['rifle', 1.2, 0.25], sniperShot: ['crunch', 0.75], bossShot: ['shotgun', 1.15, 0.35],
     dry: ['dry', 1], cock: ['cock', 1], reloadStart: ['reload', 1], hit: ['hit', 1], kill: ['death', 1],
     playerDie: ['death', 0.8], breakWood: ['wood', 1], woodHit: ['wood', 1.3], glass: ['glass', 1],
@@ -850,7 +850,7 @@ const Sfx = (function () {
   };
   // nome -> [gruppo, guadagno in dB]: tarati perche' ogni gruppo esca al suo livello
   const MIX = {
-    shoot: ['shot', -2.9], shootHeavy: ['shot', 5], shootRifle: ['shot', 3.4], shootLong: ['shot', -2.3], shootLever: ['shot', 4.7], shootTwin: ['shot', -4.9], shootCannon: ['shot', 4.5],
+    shoot: ['shot', 10.9], shootHeavy: ['shot', 5], shootRifle: ['shot', 3.4], shootLong: ['shot', 9.9], shootLever: ['shot', 4.7], shootTwin: ['shot', 9.6], shootCannon: ['shot', 4.5],
     hurt: ['hurt', 10.5], playerDie: ['hurt', -1.5],
     windup: ['alert', -6.7], charge: ['alert', 3.2], eliteSpawn: ['alert', 1.8], locked: ['alert', 14.4], clock: ['alert', 1.4],
     enemyShoot: ['enemyShot', -7.7], tiratoreShot: ['enemyShot', -5.9], sniperShot: ['enemyShot', -0.8], bossShot: ['enemyShot', 4.2],
@@ -863,13 +863,18 @@ const Sfx = (function () {
     step: ['minor', -12], eject: ['minor', 10.9],
     switchW: ['ui', -5.5], empty: ['ui', -2.5], ammo: ['ui', -3.9], itemGet: ['ui', -3.5], recover: ['ui', -6.3], pause: ['ui', -5.1], unpause: ['ui', -7.4], chestOpen: ['ui', -2.3], victory: ['ui', -5.7], doorOpen: ['ui', -2.9], gameover: ['ui', -8.5], synergy: ['ui', -2.5], heal: ['ui', -3.9], eliteDown: ['ui', -2.2], gamble: ['ui', -4.3], combo: ['ui', -2.5],
   };
-  // ---------------- spari sintetizzati (fucili e pompa), a 8 bit ----------------
+  // ---------------- spari sintetizzati, a 8 bit ----------------
   const SYNTH_SR = 22050;
   // rumore che tiene il valore per un ciclo di ph: e' la grana 8 bit
   function noiser() { let v = 1, last = -1; return (ph) => { const n = ph | 0; if (n !== last) { last = n; v = Math.random() * 2 - 1; } return v; }; }
   const slide = (a, b, x) => a * Math.pow(b / a, x);
   // nome -> [durata, intonazione, fabbrica di (x da 0 a 1, p) -> campione]
   const SYNTHS = {
+    // schiocco secco e una coda bassa
+    snap: [0.16, 1, () => {
+      const n = noiser(); let ph = 0;
+      return (x, p) => { const hit = x < 0.11; ph += (hit ? 16000 : slide(3000, 500, x)) * p / SYNTH_SR; return n(ph) * (hit ? 1 : 0.55 * (1 - x) * (1 - x)); };
+    }],
     blast: [0.51, 0.65, () => {
       const n = noiser(); let a = 0, b = 0;
       return (x, p) => {
@@ -882,8 +887,10 @@ const Sfx = (function () {
       return (x, p) => { ph += slide(11000, 900, x) * p / SYNTH_SR; return n(ph) * (1 - x) * (1 - x); };
     }],
   };
-  function synthBuffer(id) {
-    const [dur, p, make] = SYNTHS[id], f = make(), buf = ctx.createBuffer(1, Math.ceil(dur * SYNTH_SR), SYNTH_SR), d = buf.getChannelData(0);
+  // prese ad altezze lontane: il tamburo da sei non suona sempre uguale
+  const TAKES = [1, 0.82, 1.22, 0.92];
+  function synthBuffer(id, take) {
+    const [dur, base, make] = SYNTHS[id], p = base * (id === 'snap' ? take : 1), f = make(), buf = ctx.createBuffer(1, Math.ceil(dur * SYNTH_SR), SYNTH_SR), d = buf.getChannelData(0);
     let peak = 0;
     for (let i = 0; i < d.length; i++) { d[i] = f(i / d.length, p); peak = Math.max(peak, Math.abs(d[i])); }
     for (let i = 0; i < d.length; i++) d[i] *= 0.6 / peak * Math.min(1, i / 22); // 1 ms di salita contro lo schiocco
@@ -892,7 +899,7 @@ const Sfx = (function () {
   const sampleBank = {};
   function loadSamples() {
     // quattro prese di ognuno: il rumore cambia a ogni colpo
-    Object.keys(SYNTHS).forEach((id) => { sampleBank[id] = [0, 1, 2, 3].map(() => synthBuffer(id)); });
+    Object.keys(SYNTHS).forEach((id) => { sampleBank[id] = TAKES.map((take) => synthBuffer(id, take)); });
     if (typeof SAMPLES === 'undefined' || !ctx.decodeAudioData) return;
     Object.keys(SAMPLES).forEach((id) => {
       sampleBank[id] = [];
@@ -906,6 +913,7 @@ const Sfx = (function () {
   // suoni che tornano di continuo: [intonazione, volume] a caso di ± tanto, e un velo di filtro
   const VARY = { step: [0.18, 0.25], hurt: [0.14, 0.12] };
   ['shoot', 'shootHeavy', 'shootRifle', 'shootLong', 'shootLever', 'shootTwin', 'shootCannon', 'enemyShoot', 'tiratoreShot', 'sniperShot', 'bossShot'].forEach((n) => { VARY[n] = [0.09, 0.12]; });
+  ['shoot', 'shootLong', 'shootTwin'].forEach((n) => { VARY[n] = [0.2, 0.15]; });
   const around = (w) => 1 - w + Math.random() * 2 * w;
   const lastTake = {}; // fra piu' registrazioni non esce due volte di fila la stessa
   let coinRun = 0;
@@ -935,7 +943,7 @@ const Sfx = (function () {
     } else { src.connect(g); g.connect(out); }
     src.start(t); src.stop(t + len); voiceUntil(t + len);
     // corpo basso sotto il tuo colpo
-    if (own) tone({ type: 'sine', f0: 150 * rate, f1: 52, dur: 0.11, vol: m[2] ? 0.1 : 0.22, slide: 0.08, attack: 0.004 });
+    if (own && m[0] !== 'snap') tone({ type: 'sine', f0: 150 * rate, f1: 52, dur: 0.11, vol: m[2] ? 0.1 : 0.22, slide: 0.08, attack: 0.004 });
   }
 
   // x: posizione nel mondo di chi suona (nemici, urti); senza, il suono sta al centro
